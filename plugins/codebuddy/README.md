@@ -1,12 +1,12 @@
 # CodeBuddy for AICat
 
-通过 ACP 运行 CodeBuddy Code。可使用 WorkBuddy 订阅，或直接选择 AICat 网关中支持 Chat Completions 的模型。
+通过 ACP 运行 CodeBuddy Code。选择 AICat 网关中支持 Chat Completions 的模型。
 
 ## 安装和使用
 
 在 AICat「扩展 → 添加 → 自定义安装插件」中输入 `npm pack` 生成的 `aicat-codebuddy-*.tgz` 文件的绝对路径。首次安装需联网获取依赖。
 
-在扩展中点击「登录 WorkBuddy」进入供应商页，按浏览器提示完成授权。首次登录默认开启模型共享，其他 Agent 和本机应用可通过 AICat 网关使用已启用的模型并消耗账号额度。在供应商页关闭共享后，仅 CodeBuddy 可用此账号。插件使用独立登录目录，不读取桌面客户端的账号。
+插件保留 WorkBuddy 账号适配代码。当前 AICat 宿主未提供该登录入口，使用时请先在「供应商」配置网关模型。
 
 ## 开发
 

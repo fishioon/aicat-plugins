@@ -1,7 +1,7 @@
 {
   "name": "@aicat/codebuddy",
   "version": "0.1.2",
-  "description": "使用 CodeBuddy 处理会话，可登录 WorkBuddy 或使用网关模型",
+  "description": "使用 CodeBuddy，通过 AICat 网关调用对话模型",
   "type": "module",
   "bin": {
     "codebuddy": "agent.mjs"
@@ -19,7 +19,7 @@
     "name": "CodeBuddy",
     "icon": "icon.svg",
     "summaries": {
-      "en": "Use CodeBuddy with a WorkBuddy account or gateway models"
+      "en": "Use CodeBuddy with chat models through the AICat gateway"
     },
     "agent": {
       "protocol": "acp",
@@ -40,7 +40,8 @@
     "@magpie-community/opencode-workbuddy-auth": "0.2.85"
   },
   "scripts": {
-    "test": "bun test"
+    "test": "bun test",
+    "e2e": "sh ../../scripts/test-host.sh codebuddy"
   },
   "repository": {
     "type": "git",

@@ -3,6 +3,7 @@ set -eu
 project=$PWD
 case "$1" in
   claude) export CLAUDE_PROJECT="$project"; test_name=TestExternalClaude ;;
+  codebuddy) test_name=TestExternalCodeBuddy ;;
   agy) export AGY_PROJECT="$project"; test_name=TestExternalAGY ;;
   *) echo "Unknown plugin: $1" >&2; exit 2 ;;
 esac
@@ -14,6 +15,10 @@ export AICAT_BUN="$aicat/bin/channel-host/bun"
 test -x "$AICAT_BUN" || { echo "Missing $AICAT_BUN" >&2; exit 1; }
 out=$(mktemp -d)
 trap 'rm -r "$out"' EXIT
+if [ "$overlay_name" = codebuddy ]; then
+  archive=$(npm pack --ignore-scripts --silent --pack-destination "$out")
+  export CODEBUDDY_PACKAGE="$out/$archive"
+fi
 mkdir "$out/channel-host"
 ln -s "$AICAT_BUN" "$out/channel-host/bun"
 # Each plugin's tests run against the host checkout without editing its files.
