@@ -12,4 +12,4 @@ cp go.mod "$out/test.mod"
 cp go.sum "$out/test.sum"
 go mod edit -modfile="$out/test.mod" -replace="github.com/fishioon/aicat-plugins/plugins/deepseek=$plugin"
 go test -modfile="$out/test.mod" -c -tags=e2e -o "$out/check" ./internal/extension
-AICAT_TEST_DSH_LIVE=1 "$out/check" -test.v -test.run '^TestLiveDSH$' -test.timeout 5m
+AICAT_TEST_DSH_LIVE=1 "$out/check" -test.v -test.run '^TestLiveDSH$' -test.timeout 12m
