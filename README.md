@@ -9,8 +9,6 @@
 | [DeepSeek Harness](plugins/deepseek) | 扩展 → DeepSeek Harness | Bun 兼容和模型网关配置 |
 | [Antigravity CLI](plugins/agy) | npm 发布后通过 `@aicat/agy` 安装 | 下载、校验并启动 Google 的原生 ACP 服务 |
 
-旧版 Claude 和 CodeBuddy 插件的 ID 与目录版不同。安装目录版后，先验证登录和模型，切换默认 Agent 及相关 Room，再卸载旧版。旧会话与登录状态不会自动迁移。仓库根地址只用于获取源码。
-
 ## 开发与测试
 
 需要 Go、Node.js、npm 和 Bun。以下命令假设 AICat 源码在相邻的 `../aicat` 目录，并已准备好内置 Bun。
