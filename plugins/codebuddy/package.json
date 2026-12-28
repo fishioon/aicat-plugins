@@ -1,0 +1,50 @@
+{
+  "name": "@aicat/codebuddy",
+  "version": "0.1.2",
+  "description": "使用 CodeBuddy 处理会话，可登录 WorkBuddy 或使用网关模型",
+  "type": "module",
+  "bin": {
+    "codebuddy": "agent.mjs"
+  },
+  "files": [
+    "agent.mjs",
+    "provider.mjs",
+    "completion.mjs",
+    "icon.svg",
+    "NOTICE"
+  ],
+  "aicat": {
+    "api": 1,
+    "id": "codebuddy",
+    "name": "CodeBuddy",
+    "icon": "icon.svg",
+    "summaries": {
+      "en": "Use CodeBuddy with a WorkBuddy account or gateway models"
+    },
+    "agent": {
+      "protocol": "acp",
+      "bin": "codebuddy",
+      "modelApi": "chat"
+    },
+    "provider": {
+      "id": "@workbuddy",
+      "name": "WorkBuddy",
+      "apis": [
+        "chat"
+      ],
+      "entry": "provider.mjs"
+    }
+  },
+  "dependencies": {
+    "@tencent-ai/codebuddy-code": "2.192.0",
+    "@magpie-community/opencode-workbuddy-auth": "0.2.85"
+  },
+  "scripts": {
+    "test": "bun test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fishioon/aicat-plugins.git",
+    "directory": "plugins/codebuddy"
+  }
+}

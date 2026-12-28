@@ -1,0 +1,41 @@
+{
+  "name": "@aicat/agy",
+  "version": "0.1.0",
+  "description": "使用 Antigravity CLI，通过 AICat 网关调用对话模型",
+  "type": "module",
+  "bin": {
+    "agy": "agent.mjs"
+  },
+  "files": [
+    "agent.mjs",
+    "gemini.mjs",
+    "install.mjs",
+    "releases.json",
+    "icon.svg",
+    "NOTICE"
+  ],
+  "scripts": {
+    "postinstall": "bun install.mjs",
+    "test": "bun test",
+    "e2e": "sh ../../scripts/test-host.sh agy"
+  },
+  "aicat": {
+    "api": 1,
+    "id": "agy",
+    "name": "Antigravity CLI",
+    "icon": "icon.svg",
+    "summaries": {
+      "en": "Use Antigravity CLI with chat models through the AICat gateway"
+    },
+    "agent": {
+      "protocol": "acp",
+      "bin": "agy",
+      "modelApi": "chat"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fishioon/aicat-plugins.git",
+    "directory": "plugins/agy"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "aicat-plugins",
+  "private": true,
+  "workspaces": [
+    "plugins/*"
+  ],
+  "scripts": {
+    "test": "go test -C plugins/deepseek ./... && npm test --workspaces",
+    "e2e:deepseek": "sh scripts/test-deepseek.sh"
+  }
+}
