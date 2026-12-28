@@ -1,11 +1,9 @@
 package extension_test
 
 import (
-	"context"
 	"crypto/sha512"
 	"encoding/base64"
 	"encoding/json"
-	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -14,7 +12,6 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
-	"time"
 
 	"github.com/fishioon/aicat/internal/agent"
 	"github.com/fishioon/aicat/internal/channelplugin"
@@ -96,50 +93,6 @@ func TestExternalAGY(t *testing.T) {
 	}
 	t.Setenv("AICAT_E2E_PLUGIN_REGISTRY", registry.URL)
 	home := t.TempDir()
-	var modelCalls, grants atomic.Int32
-	var expected atomic.Value
-	expected.Store("one")
-	gateway := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		switch r.URL.Path {
-		case "/v1/models":
-			io.WriteString(w, `{"data":[{"id":"fixture"}]}`)
-		case "/v1/chat/completions":
-			b, _ := io.ReadAll(r.Body)
-			if !strings.Contains(string(b), "probe-"+expected.Load().(string)) || r.Header.Get("X-Aicat-Agent") != "Antigravity CLI" {
-				t.Error("wrong request")
-			}
-			modelCalls.Add(1)
-			io.WriteString(w, `{"choices":[{"message":{"content":"ok"}}]}`)
-		case "/mcp":
-			if r.Method != "POST" {
-				w.WriteHeader(405)
-				return
-			}
-			if r.Header.Get("Authorization") != "Bearer "+expected.Load().(string) || r.Header.Get("X-Aicat-Room") != "local" {
-				t.Error("wrong grant")
-			}
-			grants.Add(1)
-			var req struct {
-				Method string
-				ID     any
-				Params object
-			}
-			json.NewDecoder(r.Body).Decode(&req)
-			if req.ID == nil {
-				w.WriteHeader(202)
-				return
-			}
-			result := object{"tools": []any{}}
-			if req.Method == "initialize" {
-				result = object{"protocolVersion": req.Params["protocolVersion"], "capabilities": object{"tools": object{}}, "serverInfo": object{"name": "test", "version": "1"}}
-			}
-			json.NewEncoder(w).Encode(object{"id": req.ID, "result": result, "jsonrpc": "2.0"})
-		default:
-			http.NotFound(w, r)
-		}
-	}))
-	defer gateway.Close()
 	ctx := t.Context()
 	must := func(err error) {
 		t.Helper()
@@ -149,9 +102,7 @@ func TestExternalAGY(t *testing.T) {
 	}
 	providers, err := provider.Open(home)
 	must(err)
-	id, err := providers.Save(ctx, provider.Input{Name: "Local", Key: "fixture", BaseURL: gateway.URL + "/v1"})
-	must(err)
-	opts := agent.Options{Runtime: agent.Runtime{Home: home, Providers: providers, ModelBaseURL: gateway.URL + "/v1", MCPURL: gateway.URL + "/mcp"}, IssueRoomToken: func(map[string]string) string { return expected.Load().(string) }}
+	opts := agent.Options{Runtime: agent.Runtime{Home: home, Providers: providers}}
 	runner := extension.NewAgentRunner(opts)
 	host, err := extension.New(ctx, home, runner, nil)
 	must(err)
@@ -166,40 +117,29 @@ func TestExternalAGY(t *testing.T) {
 		t.Helper()
 		res, err := runner.Plugins().ResolveAgent(key)
 		must(err)
-		if res.Version != v || res.Agent.Protocol != "acp" || res.Agent.ModelAPI != "chat" {
+		if res.Version != v || res.Agent.Protocol != "acp" || res.Agent.ModelAPI != "" || res.ACP == nil || !res.ACP.NativeOnly {
 			t.Fatal(res)
 		}
 		t.Log("active", v)
 	}
 	check("0.1.0")
-	room := agent.RoomSession{Workspace: t.TempDir(), Headers: map[string]string{"X-Aicat-Room": "local"}}
-	room.Agent, room.Model = key, id+"/fixture"
-	var prev agent.SessionState
-	turn := func(tag string) {
+	verifyAuth := func() {
 		t.Helper()
-		expected.Store(tag)
-		modelCalls.Store(0)
-		grants.Store(0)
-		c, cancel := context.WithTimeout(ctx, 45*time.Second)
-		defer cancel()
-		s, next, err := runner.Open(c, room, prev)
+		info, err := host.ACPAccount(ctx, key, "status", "")
 		must(err)
-		defer s.Close()
-		if next.ThreadID == "" || (prev.ThreadID != "" && prev.ThreadID != next.ThreadID) {
-			t.Fatal("session changed")
+		if len(info.Methods) == 0 {
+			t.Fatal("missing native login methods")
 		}
-		must(s.Turn(c, tag, "probe-"+tag, nil))
-		if modelCalls.Load() == 0 || grants.Load() == 0 {
-			t.Fatal("missing chat or MCP")
+		if err := host.SetACPSource(ctx, key, true); err == nil {
+			t.Fatal("unsupported gateway accepted")
 		}
-		prev = next
-		t.Log("CLI + gateway + MCP", tag, next.ThreadID)
+		t.Log("native ACP authentication methods:", len(info.Methods))
 	}
-	turn("one")
+	verifyAuth()
 	latest.Store("0.2.0")
 	must(host.Update(ctx, key))
 	check("0.2.0")
-	turn("two")
+	verifyAuth()
 	must(host.Update(ctx, key))
 	if !runner.Plugins().Operation(key).Unchanged {
 		t.Fatal("reinstalled identical version")
@@ -209,7 +149,7 @@ func TestExternalAGY(t *testing.T) {
 		t.Fatalf("expected postinstall failure, got %v", err)
 	}
 	check("0.2.0")
-	turn("three")
+	verifyAuth()
 	must(host.Uninstall(ctx, key))
 	if _, err := runner.Plugins().ResolveAgent(key); err == nil {
 		t.Fatal("not uninstalled")

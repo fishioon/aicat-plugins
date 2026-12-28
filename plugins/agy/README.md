@@ -1,15 +1,13 @@
 # Antigravity CLI for AICat
 
-扩展以 ACP 接入 Room，将 Antigravity 的 Gemini 请求转给 AICat 的 Chat Completions 网关。使用 AICat 配置的模型，无需在系统里安装或登录 AGY。
+Google 在 ACP Registry 中提供二进制包。AICat 目前从该目录安装 npm 包，因此这里负责下载、校验和启动官方 CLI。登录、模型、工具调用和会话恢复均由官方 ACP 服务处理。
 
 ## 安装与更新
 
-包发布后，在 AICat「扩展 → 添加」输入 `@aicat/agy`，然后选择网关模型。原内置版用户也需要重新添加，扩展沿用 `agy` 标识和原会话目录。安装需要能访问 npm 和 Google Cloud Storage。直接导入本地压缩包或 Git 地址会跳过安装脚本，无法获得 CLI。
+需要支持 `aicat.agent.nativeAuth` 的 AICat。npm 发布后，在「扩展 → 添加」输入 `@aicat/agy`，在扩展详情中使用自己的账号登录。0.2 版移除了旧的 Gemini 协议转换和网关模型配置，升级后需重新选择原生模型，旧会话无法直接续接。
 
-内置 Bun 执行包内的 `postinstall`，按 [平台清单](releases.json) 从 Google 下载 CLI，核对 SHA-512 和可执行文件版本。npm 包不包含 Google 二进制。CLI 自更新已关闭，使用 AICat「检查更新」升级。每个会话使用独立目录，当前 Room 的 MCP 授权在一轮结束后清理。独立目录不提供操作系统级沙箱。
+安装时需要访问 npm 和 Google Cloud Storage。只有通过官方 npm 包名安装才能执行下载脚本。直接导入压缩包或 Git 地址会跳过该脚本。CLI 自更新已关闭，使用 AICat「检查更新」升级。
 
 ## 开发
 
-安装依赖、测试和打包参见[工作区说明](https://github.com/fishioon/aicat-plugins#本地开发)。
-
-更新 CLI 时，对照 Google 的[更新清单](https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/darwin_arm64.json)，为 darwin、linux、windows 的 amd64 和 arm64 分别更新 URL、版本及 SHA-512。测试通过后提升扩展版本。发布前确认 npm 组织归属，并用 `npm pack --ignore-scripts --dry-run` 检查包内容。
+[工作区说明](../../README.md#开发与测试)包含本地测试命令。更新 CLI 时，核对[平台清单](releases.json)中各平台的 Google 下载地址、版本和 SHA-512。npm 包不包含 Google 的二进制文件。图标许可见 [NOTICE](NOTICE)。
