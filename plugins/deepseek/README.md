@@ -1,6 +1,6 @@
 # DeepSeek Harness for AICat
 
-在 AICat「供应商」中启用支持 Chat Completions 的模型，在「扩展」安装 DeepSeek Harness 并选择模型。无需单独安装 Node.js、登录 DeepSeek 或向插件填写密钥。
+在 AICat「供应商」中启用支持 Responses API 的模型，在「扩展」安装 DeepSeek Harness 并选择模型。无需单独安装 Node.js、登录 DeepSeek 或向插件填写密钥。
 
 官方 CLI 由 AICat 独立安装。这个 Go 模块为它配置 ACP、网关和 Bun 兼容层。宿主按 Go 模块版本引用适配代码，升级适配层需更新宿主依赖并重新构建。CLI 的版本和兼容层应一起验证。
 

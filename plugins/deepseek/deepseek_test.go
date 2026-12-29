@@ -53,7 +53,7 @@ func TestConcurrentProfiles(t *testing.T) {
 		}
 		route := rows[1].Config.Providers["aicat"]
 		if rows[0].ID != "ptc-runtime" || !rows[0].Disabled || rows[1].ID != "llm-pi-ai" ||
-			route.API != "openai-completions" || route.BaseURL != base || route.APIKeyEnv != "AICAT_GATEWAY_KEY" ||
+			route.API != "openai-responses" || route.BaseURL != base || route.APIKeyEnv != "AICAT_GATEWAY_KEY" ||
 			route.Headers["X-Aicat-Agent"] != ID || len(route.Models) != 1 ||
 			route.Models[0].ID != model || route.Models[0].Name != model {
 			t.Fatalf("invalid gateway route: %s", b)

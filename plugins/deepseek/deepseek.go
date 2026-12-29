@@ -10,9 +10,10 @@ import (
 )
 
 const (
-	ID      = "dsh"
-	NPM     = "@deepseek-ai/dsh"
-	Version = "0.4.0-rc.1"
+	ID       = "dsh"
+	NPM      = "@deepseek-ai/dsh"
+	Version  = "0.4.0-rc.1"
+	ModelAPI = "responses"
 )
 
 //go:embed bun-compat.js
@@ -24,7 +25,7 @@ var bunCompat []byte
 // stays stable even when two Rooms select different models concurrently.
 func Configure(p *exec.Cmd, home, base, model string) (func(), error) {
 	route := map[string]any{
-		"api": "openai-completions", "baseURL": base, "apiKeyEnv": "AICAT_GATEWAY_KEY",
+		"api": "openai-" + ModelAPI, "baseURL": base, "apiKeyEnv": "AICAT_GATEWAY_KEY",
 		"headers": map[string]string{"X-Aicat-Agent": ID},
 		"models":  []map[string]string{{"id": model, "name": model}},
 	}
